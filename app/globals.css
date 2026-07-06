@@ -1,26 +1,289 @@
 @import "tailwindcss";
 
+@theme {
+  --color-midnight-indigo: #17132F;
+  --color-deep-violet: #35205A;
+  --color-mystic-gold: #D8A94A;
+  --color-moon-ivory: #F7EEDB;
+  --color-emerald-veil: #2E6B57;
+  --color-ruby-ember: #9C3B4A;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-bg-base: #17132F;
+  --color-text-base: #F7EEDB;
+  --color-glass-bg: rgba(53, 32, 90, 0.25);
+  --color-glass-border: rgba(247, 238, 219, 0.08);
+  --color-panel-border: rgba(216, 169, 74, 0.25);
+  --color-panel-shadow: rgba(216, 169, 74, 0.05);
+  --color-panel-shadow-hover: rgba(216, 169, 74, 0.15);
+  --color-card-front-bg: rgba(53, 32, 90, 0.9);
+  --body-bg: 
+    radial-gradient(circle at 20% 20%, rgba(216, 169, 74, 0.12), transparent 28%),
+    radial-gradient(circle at 80% 10%, rgba(92, 70, 170, 0.15), transparent 32%),
+    linear-gradient(180deg, #17132F 0%, #090714 100%);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root.light {
+  --color-bg-base: #FAF6F0;
+  --color-text-base: #1F193B;
+  --color-moon-ivory: #2D2554;
+  --color-glass-bg: rgba(255, 255, 255, 0.65);
+  --color-glass-border: rgba(31, 25, 59, 0.08);
+  --color-panel-border: rgba(216, 169, 74, 0.4);
+  --color-panel-shadow: rgba(53, 32, 90, 0.03);
+  --color-panel-shadow-hover: rgba(53, 32, 90, 0.08);
+  --color-card-front-bg: rgba(255, 255, 255, 0.95);
+  --body-bg: 
+    radial-gradient(circle at 20% 20%, rgba(216, 169, 74, 0.18), transparent 30%),
+    radial-gradient(circle at 80% 10%, rgba(53, 32, 90, 0.05), transparent 30%),
+    linear-gradient(180deg, #FAF6F0 0%, #EFE9DE 100%);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--body-bg);
+  background-attachment: fixed;
+  color: var(--color-text-base);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.3s ease, color 0.3s ease;
 }
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #35205A;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #D8A94A;
+}
+
+/* Premium micro-interactions and classes */
+.gold-border {
+  border: 1px solid var(--color-panel-border);
+  box-shadow: 0 0 15px var(--color-panel-shadow);
+  transition: all 0.3s ease;
+}
+
+.gold-border:hover {
+  border-color: rgba(216, 169, 74, 0.6);
+  box-shadow: 0 0 20px var(--color-panel-shadow-hover);
+}
+
+.glass-panel {
+  background: var(--color-glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--color-glass-border);
+  transition: background 0.3s ease, border 0.3s ease;
+}
+
+.text-glow {
+  text-shadow: 0 0 10px rgba(216, 169, 74, 0.3);
+}
+
+.card-flip-container {
+  perspective: 1000px;
+}
+
+.card-flip-inner {
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.card-flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-back {
+  transform: rotateY(0deg);
+}
+
+.card-front {
+  transform: rotateY(180deg);
+  background: var(--color-card-front-bg) !important;
+  color: var(--color-text-base) !important;
+}
+
+/* Skeleton Loading Animation */
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 0.6;
+    box-shadow: 0 0 15px rgba(216, 169, 74, 0.1);
+  }
+  50% {
+    opacity: 0.3;
+    box-shadow: 0 0 5px rgba(216, 169, 74, 0.02);
+  }
+}
+
+.skeleton-pulse {
+  animation: pulse-glow 2s infinite ease-in-out;
+}
+
+/* ===== Light Mode Overrides ===== */
+.light .text-glow {
+  text-shadow: 0 0 10px rgba(53, 32, 90, 0.15);
+}
+
+.light .card-back {
+  background: #F5F0E8 !important;
+  border-color: rgba(216, 169, 74, 0.35) !important;
+}
+
+.light .card-front {
+  border-color: rgba(216, 169, 74, 0.6) !important;
+}
+
+.light ::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.light ::-webkit-scrollbar-thumb {
+  background: rgba(53, 32, 90, 0.2);
+}
+
+.light ::-webkit-scrollbar-thumb:hover {
+  background: #D8A94A;
+}
+
+@keyframes pulse-glow-light {
+  0%, 100% {
+    opacity: 0.6;
+    box-shadow: 0 0 15px rgba(53, 32, 90, 0.06);
+  }
+  50% {
+    opacity: 0.3;
+    box-shadow: 0 0 5px rgba(53, 32, 90, 0.02);
+  }
+}
+
+.light .skeleton-pulse {
+  animation: pulse-glow-light 2s infinite ease-in-out;
+}
+
+/* Light mode layout overrides */
+.light footer {
+  background: rgba(255, 255, 255, 0.65) !important;
+  border-color: rgba(31, 25, 59, 0.06) !important;
+  backdrop-filter: blur(12px);
+}
+
+.light footer p,
+.light footer span {
+  color: rgba(31, 25, 59, 0.7);
+}
+
+.light footer .text-mystic-gold {
+  color: #b8872a;
+}
+
+/* Light mode hero gradient text override */
+.light .hero-title-gradient {
+  background: linear-gradient(to bottom, #1F193B, #35205A, #b8872a) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+}
+
+/* Light mode form elements */
+.light select,
+.light textarea,
+.light input[type="text"] {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border-color: rgba(31, 25, 59, 0.12) !important;
+  color: #1F193B !important;
+}
+
+.light select option {
+  background: #FAF6F0;
+  color: #1F193B;
+}
+
+/* Light mode Tailwind opacity utilities override */
+.light .text-white {
+  color: #1F193B !important;
+}
+.light .text-white\/90 {
+  color: rgba(31, 25, 59, 0.9) !important;
+}
+.light .text-white\/80 {
+  color: rgba(31, 25, 59, 0.8) !important;
+}
+.light .text-white\/70 {
+  color: rgba(31, 25, 59, 0.7) !important;
+}
+.light .text-white\/60 {
+  color: rgba(31, 25, 59, 0.6) !important;
+}
+.light .text-white\/50 {
+  color: rgba(31, 25, 59, 0.5) !important;
+}
+.light .text-white\/40 {
+  color: rgba(31, 25, 59, 0.4) !important;
+}
+.light .text-white\/30 {
+  color: rgba(31, 25, 59, 0.3) !important;
+}
+.light .text-white\/20 {
+  color: rgba(31, 25, 59, 0.2) !important;
+}
+.light .text-white\/10 {
+  color: rgba(31, 25, 59, 0.1) !important;
+}
+.light .text-white\/5 {
+  color: rgba(31, 25, 59, 0.05) !important;
+}
+
+/* Light mode border opacity overrides */
+.light .border-white\/5 {
+  border-color: rgba(31, 25, 59, 0.06) !important;
+}
+.light .border-white\/10 {
+  border-color: rgba(31, 25, 59, 0.12) !important;
+}
+.light .border-white\/15 {
+  border-color: rgba(31, 25, 59, 0.18) !important;
+}
+.light .border-white\/20 {
+  border-color: rgba(31, 25, 59, 0.24) !important;
+}
+
+/* Light mode black background overrides to soft indigo tint */
+.light .bg-black\/5 {
+  background-color: rgba(31, 25, 59, 0.02) !important;
+}
+.light .bg-black\/10 {
+  background-color: rgba(31, 25, 59, 0.04) !important;
+}
+.light .bg-black\/20 {
+  background-color: rgba(31, 25, 59, 0.08) !important;
+}
+.light .bg-black\/30 {
+  background-color: rgba(31, 25, 59, 0.12) !important;
+}
+.light .bg-black\/40 {
+  background-color: rgba(31, 25, 59, 0.16) !important;
+}
+.light .bg-black\/50 {
+  background-color: rgba(31, 25, 59, 0.24) !important;
+}
+.light .bg-black\/60 {
+  background-color: rgba(31, 25, 59, 0.32) !important;
+}
+
