@@ -3,35 +3,54 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { History, Calendar, Trash2, ArrowRight, Upload, Download, AlertTriangle, FileText } from 'lucide-react';
-import { getLocalReadings, deleteLocalReading, clearLocalReadings, exportDataAsJson, importDataFromJson } from '@/lib/storage';
+import { History, Calendar, Trash2, ArrowRight, Upload, Download, AlertTriangle } from 'lucide-react';
+import {
+  clearReadingsForSession,
+  deleteReadingForSession,
+  exportDataForSession,
+  getReadingsForSession,
+  importDataForSession,
+} from '@/lib/storage';
 import { ReadingRecord } from '@/lib/tarot/types';
 import { spreadsData } from '@/lib/tarot/spreads';
 import AdSlot from '@/components/AdSlot';
 
 export default function HistoryPage() {
   const [readings, setReadings] = useState<ReadingRecord[]>([]);
+  const [storageMode, setStorageMode] = useState<'account' | 'guest'>('guest');
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [importStatus, setImportStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   useEffect(() => {
-    setReadings(getLocalReadings());
+    const loadReadings = async () => {
+      const snapshot = await getReadingsForSession();
+      setReadings(snapshot.readings);
+      setStorageMode(snapshot.mode);
+    };
+
+    loadReadings();
   }, []);
 
-  const handleDelete = (id: string) => {
-    deleteLocalReading(id);
-    setReadings(getLocalReadings());
+  const reloadReadings = async () => {
+    const snapshot = await getReadingsForSession();
+    setReadings(snapshot.readings);
+    setStorageMode(snapshot.mode);
   };
 
-  const handleClearAll = () => {
-    clearLocalReadings();
+  const handleDelete = async (id: string) => {
+    await deleteReadingForSession(id);
+    await reloadReadings();
+  };
+
+  const handleClearAll = async () => {
+    await clearReadingsForSession();
     setReadings([]);
     setShowClearConfirm(false);
   };
 
   // Export JSON file
-  const handleExport = () => {
-    const dataStr = exportDataAsJson();
+  const handleExport = async () => {
+    const dataStr = await exportDataForSession();
     const blob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -47,12 +66,12 @@ export default function HistoryPage() {
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       const result = event.target?.result;
       if (typeof result === 'string') {
-        const success = importDataFromJson(result);
+        const success = await importDataForSession(result);
         if (success) {
-          setReadings(getLocalReadings());
+          await reloadReadings();
           setImportStatus({ type: 'success', message: '資料備份匯入成功！' });
         } else {
           setImportStatus({ type: 'error', message: '資料格式有誤，匯入失敗。' });
@@ -72,7 +91,9 @@ export default function HistoryPage() {
             <History className="w-6 h-6" /> 歷史占卜日誌
           </h1>
           <p className="text-xs text-moon-ivory/60 mt-1">
-            在這裡回顧您所有的占卜與反思歷程。資料預設保留於您本機瀏覽器 LocalStorage。
+            {storageMode === 'account'
+              ? '在這裡回顧此帳號保存的占卜與反思歷程。'
+              : '在這裡回顧您所有的占卜與反思歷程。未登入時資料保留於本機瀏覽器 LocalStorage。'}
           </p>
         </div>
 

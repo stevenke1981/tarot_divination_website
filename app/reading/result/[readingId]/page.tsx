@@ -1,12 +1,11 @@
 'use client';
 
-import { useState, useEffect, use } from 'react';
+import { useCallback, useEffect, use, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { 
   Sparkles, 
   ArrowLeft, 
-  BookOpen, 
   HelpCircle, 
   Check, 
   Copy, 
@@ -18,7 +17,12 @@ import {
   Eye,
   Bookmark
 } from 'lucide-react';
-import { getLocalReadingById, saveLocalReading, saveLocalJournal, getLocalJournalByReadingId } from '@/lib/storage';
+import {
+  getJournalByReadingIdForSession,
+  getReadingByIdForSession,
+  saveJournalForSession,
+  saveReadingForSession,
+} from '@/lib/storage';
 import { tarotCards } from '@/lib/tarot/cards';
 import { spreadsData } from '@/lib/tarot/spreads';
 import { ReadingRecord, ReadingInterpretation, JournalEntry } from '@/lib/tarot/types';
@@ -52,44 +56,8 @@ export default function ResultPage({ params }: { params: Promise<{ readingId: st
   // General action states
   const [copied, setCopied] = useState(false);
 
-  // Load reading data on mount
-  useEffect(() => {
-    const data = getLocalReadingById(readingId);
-    if (!data) {
-      setError('找不到此占卜紀錄。');
-      setLoading(false);
-      return;
-    }
-    setReading(data);
-
-    // Load linked journal if exists
-    const linkedJournal = getLocalJournalByReadingId(readingId);
-    if (linkedJournal) {
-      setJournalContent(linkedJournal.content);
-      setSelectedMood(linkedJournal.mood || '🧘');
-    }
-
-    // Flip all cards by default for auto mode or smaller spreads
-    const spread = spreadsData.find(s => s.id === data.spreadId);
-    if (spread && spread.cardCount <= 3) {
-      const flips: Record<string, boolean> = {};
-      data.drawnCards.forEach(c => {
-        flips[c.cardId] = true;
-      });
-      setFlippedCards(flips);
-      setActiveCardIdx(0);
-    }
-
-    // Call API if interpretation doesn't exist
-    if (!data.interpretation) {
-      generateInterpretation(data);
-    } else {
-      setLoading(false);
-    }
-  }, [readingId]);
-
   // Call API handler
-  const generateInterpretation = async (currentReading: ReadingRecord) => {
+  const generateInterpretation = useCallback(async (currentReading: ReadingRecord) => {
     try {
       const spread = spreadsData.find(s => s.id === currentReading.spreadId);
       if (!spread) throw new Error('Invalid spread configuration.');
@@ -116,7 +84,7 @@ export default function ResultPage({ params }: { params: Promise<{ readingId: st
         interpretation,
       };
 
-      saveLocalReading(updatedRecord);
+      await saveReadingForSession(updatedRecord);
       setReading(updatedRecord);
     } catch (err) {
       console.error('Failed to call interpret API:', err);
@@ -125,7 +93,47 @@ export default function ResultPage({ params }: { params: Promise<{ readingId: st
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  // Load reading data on mount
+  useEffect(() => {
+    const loadReading = async () => {
+      const data = await getReadingByIdForSession(readingId);
+      if (!data) {
+        setError('找不到此占卜紀錄。');
+        setLoading(false);
+        return;
+      }
+      setReading(data);
+
+      // Load linked journal if exists
+      const linkedJournal = await getJournalByReadingIdForSession(readingId);
+      if (linkedJournal) {
+        setJournalContent(linkedJournal.content);
+        setSelectedMood(linkedJournal.mood || '🧘');
+      }
+
+      // Flip all cards by default for auto mode or smaller spreads
+      const spread = spreadsData.find(s => s.id === data.spreadId);
+      if (spread && spread.cardCount <= 3) {
+        const flips: Record<string, boolean> = {};
+        data.drawnCards.forEach(c => {
+          flips[c.cardId] = true;
+        });
+        setFlippedCards(flips);
+        setActiveCardIdx(0);
+      }
+
+      // Call API if interpretation doesn't exist
+      if (!data.interpretation) {
+        generateInterpretation(data);
+      } else {
+        setLoading(false);
+      }
+    };
+
+    loadReading();
+  }, [generateInterpretation, readingId]);
 
   // Flip card toggler
   const handleFlipCard = (cardId: string, idx: number) => {
@@ -137,7 +145,7 @@ export default function ResultPage({ params }: { params: Promise<{ readingId: st
   };
 
   // Save journal entry
-  const handleSaveJournal = (e: React.FormEvent) => {
+  const handleSaveJournal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reading) return;
 
@@ -149,7 +157,7 @@ export default function ResultPage({ params }: { params: Promise<{ readingId: st
       createdAt: new Date().toISOString(),
     };
 
-    saveLocalJournal(entry);
+    await saveJournalForSession(entry);
     setJournalSaved(true);
     setTimeout(() => setJournalSaved(false), 2000);
   };

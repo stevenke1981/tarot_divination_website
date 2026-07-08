@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Search, Compass, BookOpen, Layers, Sparkles } from 'lucide-react';
+import { Search, BookOpen, Sparkles } from 'lucide-react';
 import { tarotCards } from '@/lib/tarot/cards';
 import { ArcanaType, SuitType, ElementType } from '@/lib/tarot/types';
 
@@ -94,7 +94,7 @@ export default function CardsDatabasePage() {
               <span className="text-moon-ivory/40">花色篩選：</span>
               <select
                 value={selectedSuit}
-                onChange={(e) => setSelectedSuit(e.target.value as any)}
+                onChange={(e) => setSelectedSuit(e.target.value as SuitType | 'all')}
                 className="bg-black/30 border border-white/10 rounded-lg py-1 px-2.5 text-xs text-moon-ivory font-serif focus:outline-none focus:border-mystic-gold/50"
               >
                 <option value="all">全部花色</option>
@@ -110,7 +110,7 @@ export default function CardsDatabasePage() {
               <span className="text-moon-ivory/40">元素篩選：</span>
               <select
                 value={selectedElement}
-                onChange={(e) => setSelectedElement(e.target.value as any)}
+                onChange={(e) => setSelectedElement(e.target.value as ElementType | 'all')}
                 className="bg-black/30 border border-white/10 rounded-lg py-1 px-2.5 text-xs text-moon-ivory font-serif focus:outline-none focus:border-mystic-gold/50"
               >
                 <option value="all">全部元素</option>

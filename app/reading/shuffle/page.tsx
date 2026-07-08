@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Layers, ArrowRight, RefreshCw, Zap } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Sparkles, Layers, ArrowRight, Zap } from 'lucide-react';
 import { spreadsData } from '@/lib/tarot/spreads';
 import { createDeck, shuffleDeck, assignOrientation } from '@/lib/tarot/utils';
 import { TarotCard, DrawnCard, ReadingRecord } from '@/lib/tarot/types';
-import { saveLocalReading } from '@/lib/storage';
+import { saveReadingForSession } from '@/lib/storage';
 
 function ShuffleContent() {
   const router = useRouter();
@@ -25,14 +25,9 @@ function ShuffleContent() {
 
   // Flow stages: 'idle' | 'shuffling' | 'drawing' | 'complete'
   const [stage, setStage] = useState<'idle' | 'shuffling' | 'drawing' | 'complete'>('idle');
-  const [deck, setDeck] = useState<TarotCard[]>([]);
+  const [deck, setDeck] = useState<TarotCard[]>(() => createDeck());
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([]);
   const [hoveredCardIdx, setHoveredCardIdx] = useState<number | null>(null);
-
-  // Initialize deck on mount
-  useEffect(() => {
-    setDeck(createDeck());
-  }, []);
 
   // Shuffle Action
   const handleShuffle = () => {
@@ -85,7 +80,7 @@ function ShuffleContent() {
   };
 
   // Select a card manually
-  const handleSelectCard = (card: TarotCard, index: number) => {
+  const handleSelectCard = (card: TarotCard) => {
     if (drawnCards.length >= requiredCount) return;
     if (drawnCards.some(d => d.cardId === card.id)) return; // already drawn
 
@@ -107,7 +102,7 @@ function ShuffleContent() {
   };
 
   // Save the drawn record and redirect to results
-  const saveAndRedirect = (finalDrawn = drawnCards) => {
+  const saveAndRedirect = async (finalDrawn = drawnCards) => {
     const readingId = `rdg_${Math.random().toString(36).substring(2, 9)}`;
     const record: ReadingRecord = {
       id: readingId,
@@ -118,7 +113,7 @@ function ShuffleContent() {
       createdAt: new Date().toISOString(),
     };
 
-    saveLocalReading(record);
+    await saveReadingForSession(record);
     router.push(`/reading/result/${readingId}`);
   };
 
@@ -237,7 +232,7 @@ function ShuffleContent() {
                   return (
                     <motion.div
                       key={card.id}
-                      onClick={() => !isDrawn && handleSelectCard(card, idx)}
+                      onClick={() => !isDrawn && handleSelectCard(card)}
                       onHoverStart={() => setHoveredCardIdx(idx)}
                       onHoverEnd={() => setHoveredCardIdx(null)}
                       whileHover={{ y: -20, scale: 1.05 }}

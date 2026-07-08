@@ -1,11 +1,10 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useMemo, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Compass, Sparkles, BookOpen, AlertTriangle, ShieldCheck, RefreshCw, Layers } from 'lucide-react';
 import { spreadsData } from '@/lib/tarot/spreads';
 import { analyzeQuestion } from '@/lib/tarot/utils';
-import { QuestionRisk } from '@/lib/tarot/types';
 
 const TOPICS = [
   { id: 'today', label: '今日指引', defaultQuestion: '我今天需要注意什麼？' },
@@ -21,15 +20,16 @@ function StartReadingContent() {
 
   // Load initial spread from URL if exists
   const initialSpreadId = searchParams.get('spread') || 'three_card_situation';
+  const initialQuestion = initialSpreadId === 'daily_one_card' ? '我今天需要注意什麼？' : '';
   
-  const [question, setQuestion] = useState('');
-  const [selectedTopic, setSelectedTopic] = useState('today');
+  const [question, setQuestion] = useState(initialQuestion);
+  const [selectedTopic, setSelectedTopic] = useState(initialSpreadId === 'daily_one_card' ? 'today' : 'general');
   const [selectedSpreadId, setSelectedSpreadId] = useState(initialSpreadId);
   const [useReversals, setUseReversals] = useState(true);
   const [drawMode, setDrawMode] = useState<'manual' | 'auto'>('manual');
 
   // Question coach state
-  const [analysis, setAnalysis] = useState(() => analyzeQuestion(''));
+  const analysis = useMemo(() => analyzeQuestion(question), [question]);
 
   // Synchronize topic change with question
   const handleTopicChange = (topicId: string) => {
@@ -45,19 +45,6 @@ function StartReadingContent() {
       }
     }
   };
-
-  // Run question analysis on change
-  useEffect(() => {
-    setAnalysis(analyzeQuestion(question));
-  }, [question]);
-
-  // Set default question if daily_one_card spread is selected directly
-  useEffect(() => {
-    if (selectedSpreadId === 'daily_one_card' && !question) {
-      setQuestion('我今天需要注意什麼？');
-      setSelectedTopic('today');
-    }
-  }, [selectedSpreadId, question]);
 
   const handleApplySuggestion = () => {
     if (analysis.suggestion) {
@@ -87,8 +74,6 @@ function StartReadingContent() {
 
     router.push(`/reading/shuffle?${params.toString()}`);
   };
-
-  const activeSpread = spreadsData.find(s => s.id === selectedSpreadId) || spreadsData[0];
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 sm:px-6 lg:px-8 flex-grow flex flex-col justify-center">
@@ -203,7 +188,13 @@ function StartReadingContent() {
                 <button
                   key={spread.id}
                   type="button"
-                  onClick={() => setSelectedSpreadId(spread.id)}
+                  onClick={() => {
+                    setSelectedSpreadId(spread.id);
+                    if (spread.id === 'daily_one_card' && !question) {
+                      setQuestion('我今天需要注意什麼？');
+                      setSelectedTopic('today');
+                    }
+                  }}
                   className={`w-full text-left p-3 rounded-xl border transition-all flex items-start gap-3 ${
                     selectedSpreadId === spread.id
                       ? 'bg-deep-violet/30 border-mystic-gold shadow-[0_0_10px_rgba(218,169,74,0.1)]'

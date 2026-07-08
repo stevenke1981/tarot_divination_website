@@ -2,21 +2,36 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Sun, Moon } from 'lucide-react';
+import { Sun, Moon, LogIn, LogOut, ShieldCheck, UserRound } from 'lucide-react';
+import type { PublicUser } from '@/lib/auth/types';
 
 export default function Header() {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    if (typeof window === 'undefined') return 'dark';
+    return (localStorage.getItem('arcana_mirror_theme') as 'dark' | 'light' | null) || 'dark';
+  });
+  const [user, setUser] = useState<PublicUser | null>(null);
 
-  // Sync theme on mount
+  // Sync theme on change
   useEffect(() => {
-    const savedTheme = localStorage.getItem('arcana_mirror_theme') as 'dark' | 'light' | null;
-    if (savedTheme) {
-      setTheme(savedTheme);
-      document.documentElement.classList.toggle('light', savedTheme === 'light');
-    } else {
-      // Default is dark
-      document.documentElement.classList.remove('light');
-    }
+    localStorage.setItem('arcana_mirror_theme', theme);
+    document.documentElement.classList.toggle('light', theme === 'light');
+  }, [theme]);
+
+  useEffect(() => {
+    const loadUser = async () => {
+      const response = await fetch('/api/auth/me', { cache: 'no-store' }).catch(() => null);
+      if (!response?.ok) {
+        setUser(null);
+        return;
+      }
+      const data = await response.json().catch(() => ({ user: null }));
+      setUser(data.user || null);
+    };
+
+    loadUser();
+    window.addEventListener('arcana-auth-changed', loadUser);
+    return () => window.removeEventListener('arcana-auth-changed', loadUser);
   }, []);
 
   const toggleTheme = () => {
@@ -24,6 +39,15 @@ export default function Header() {
     setTheme(nextTheme);
     localStorage.setItem('arcana_mirror_theme', nextTheme);
     document.documentElement.classList.toggle('light', nextTheme === 'light');
+  };
+
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    setUser(null);
+    window.dispatchEvent(new Event('arcana-auth-changed'));
+    if (window.location.pathname.startsWith('/admin')) {
+      window.location.href = '/';
+    }
   };
 
   return (
@@ -63,6 +87,40 @@ export default function Header() {
           >
             學習指南
           </Link>
+
+          {user?.role === 'admin' && (
+            <Link
+              href="/admin"
+              className="p-2 rounded-lg hover:bg-white/5 text-mystic-gold hover:text-glow transition-all"
+              title="後台管理"
+            >
+              <ShieldCheck className="w-4 h-4" />
+            </Link>
+          )}
+
+          {user ? (
+            <div className="hidden md:flex items-center gap-2 pl-2 border-l border-white/10">
+              <span className="max-w-28 truncate text-[11px] text-moon-ivory/60 flex items-center gap-1">
+                <UserRound className="w-3.5 h-3.5 text-mystic-gold" />
+                {user.name}
+              </span>
+              <button
+                onClick={handleLogout}
+                className="p-2 rounded-lg hover:bg-white/5 text-moon-ivory/60 hover:text-ruby-ember transition-all"
+                title="登出"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="p-2 rounded-lg hover:bg-white/5 text-mystic-gold hover:text-glow transition-all"
+              title="登入"
+            >
+              <LogIn className="w-4 h-4" />
+            </Link>
+          )}
 
           {/* Theme Toggle Button */}
           <button

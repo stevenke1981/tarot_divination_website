@@ -1,24 +1,16 @@
 'use client';
 
-import { use, useState, useEffect } from 'react';
+import { use, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Sparkles, BookOpen, Compass, RotateCw } from 'lucide-react';
 import { tarotCards } from '@/lib/tarot/cards';
-import { TarotCard } from '@/lib/tarot/types';
 
 export default function CardDetailPage({ params }: { params: Promise<{ cardSlug: string }> }) {
   const { cardSlug } = use(params);
-  const [card, setCard] = useState<TarotCard | null>(null);
+  const card = tarotCards.find(c => c.id === cardSlug);
   const [orientation, setOrientation] = useState<'upright' | 'reversed'>('upright');
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    const foundCard = tarotCards.find(c => c.id === cardSlug);
-    if (foundCard) {
-      setCard(foundCard);
-    }
-  }, [cardSlug]);
 
   if (!card) {
     return (

@@ -27,10 +27,11 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({ interpretation });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error in interpret API route:', error);
+    const message = error instanceof Error ? error.message : 'Failed to generate interpretation';
     return NextResponse.json(
-      { error: error?.message || 'Failed to generate interpretation' },
+      { error: message },
       { status: 500 }
     );
   }

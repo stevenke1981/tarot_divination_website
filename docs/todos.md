@@ -169,3 +169,17 @@
 - [x] 本機 LocalStorage 讀寫。
 - [x] 日誌情緒與備忘保存。
 - [x] JSON 備份包匯出與匯入。
+
+---
+
+## Phase 7 — 帳號登入、個人紀錄與後台管理
+
+- [x] 建立帳號註冊與登入 API。
+- [x] 使用 HttpOnly cookie session 保存登入狀態。
+- [x] 以 `scrypt` 雜湊密碼，避免明文儲存。
+- [x] 建立 `.data/arcana-auth-db.json` 檔案型後端資料庫，並加入 `.gitignore`。
+- [x] 已登入使用者的占卜紀錄與反思日誌改由帳號隔離保存。
+- [x] 未登入訪客保留原本 LocalStorage 使用模式。
+- [x] 建立登入/註冊頁與 Header 帳號入口。
+- [x] 建立 admin 角色與 `/admin` 後台管理總覽。
+- [x] 驗證 lint/test/build。
